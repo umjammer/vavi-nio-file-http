@@ -10,16 +10,24 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
 
 import vavi.net.fuse.Base;
 import vavi.net.fuse.Fuse;
+import vavi.util.Debug;
+import vavi.util.properties.annotation.Property;
+import vavi.util.properties.annotation.PropsEntity;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledIfEnvironmentVariable;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -30,13 +38,23 @@ import org.junit.jupiter.params.provider.ValueSource;
  * @author <a href="mailto:umjammer@gmail.com">Naohide Sano</a> (umjammer)
  * @version 0.00 2017/03/19 umjammer initial version <br>
  */
+@PropsEntity(url = "file:local.properties")
 @DisabledIfEnvironmentVariable(named = "GITHUB_WORKFLOW", matches = ".*")
 class TestFuse {
 
-    String mountPoint;
+    static boolean localPropertiesExists() {
+        return Files.exists(Paths.get("local.properties"));
+    }
+
     FileSystem fs;
     Map<String, Object> options;
     static FtpOverHttpTestServer server;
+
+    @Property
+    String url;
+
+    @Property
+    String mountPoint;
 
     @BeforeAll
     static void setupAll() throws Exception {
@@ -50,9 +68,13 @@ class TestFuse {
 
     @BeforeEach
     void before() throws Exception {
-        mountPoint = System.getenv("TEST_MOUNT_POINT");
+        if (localPropertiesExists()) {
+            PropsEntity.Util.bind(this);
+        }
 
-        URI uri = server.getUri();
+Debug.println("mountPoint: " + mountPoint);
+        URI uri = this.url != null ? URI.create(this.url) : server.getUri();
+Debug.println("uri: " + uri);
 
         Map<String, Object> env = new HashMap<>();
         env.put("ignoreAppleDouble", true);
@@ -62,6 +84,7 @@ class TestFuse {
         options = new HashMap<>();
         options.put("fsname", "ftpoverhttp_fs" + "@" + System.currentTimeMillis());
         options.put("noappledouble", null);
+        options.put("nobrowse", null);
         //options.put("noapplexattr", null);
         options.put(vavi.net.fuse.javafs.JavaFSFuse.ENV_DEBUG, false);
         options.put(vavi.net.fuse.javafs.JavaFSFuse.ENV_READ_ONLY, false);
@@ -75,12 +98,25 @@ class TestFuse {
         "vavi.net.fuse.jnrfuse.JnrFuseFuseProvider",
         "vavi.net.fuse.fusejna.FuseJnaFuseProvider",
     })
-    public void test01(String providerClassName) throws Exception {
+    void test01(String providerClassName) throws Exception {
         System.setProperty("vavi.net.fuse.FuseProvider.class", providerClassName);
 
         Base.testFuse(fs, mountPoint, options);
 
         fs.close();
+    }
+
+    @Test
+    @EnabledIfSystemProperty(named = "vavi.test", matches = "ide")
+    void test2() throws Exception {
+//        System.setProperty("vavi.net.fuse.FuseProvider.class", "vavi.net.fuse.javafs.JavaFSFuseProvider");
+//        System.setProperty("vavi.net.fuse.FuseProvider.class", "vavi.net.fuse.jnrfuse.JnrFuseFuseProvider");
+        System.setProperty("vavi.net.fuse.FuseProvider.class", "vavi.net.fuse.fusejna.FuseJnaFuseProvider");
+
+        Fuse.getFuse().mount(fs, mountPoint, options);
+
+        CountDownLatch cdl = new CountDownLatch(1);
+        cdl.await();
     }
 
     //

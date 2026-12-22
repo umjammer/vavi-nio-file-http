@@ -3,24 +3,58 @@
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>vavi</groupId>
-  <artifactId>vavi-nio-file-ftpoverhttp</artifactId>
-  <version>0.0.1</version>
+  <artifactId>vavi-nio-file-http</artifactId>
+  <version>0.0.2</version>
 
-  <name>vavi-nio-file-ftpoverhttp</name>
-  <url>https://github.com/umjammer/vavi-nio-file-ftpoverhttp</url>
+  <name>vavi-nio-file-http</name>
+  <url>https://github.com/umjammer/vavi-nio-file-http</url>
   <scm>
-    <url>https://github.com/umjammer/vavi-nio-file-ftpoverhttp</url>
+    <url>https://github.com/umjammer/vavi-nio-file-http</url>
   </scm>
   <issueManagement>
-    <url>https://github.com/umjammer/vavi-nio-file-ftpoverhttp/issues</url>
+    <url>https://github.com/umjammer/vavi-nio-file-http/issues</url>
   </issueManagement>
 
   <properties>
+    <vavi-nio-file-base.groupId>com.github.umjammer</vavi-nio-file-base.groupId> <!-- com.github.fge / com.github.umjammer -->
+    <vavi-nio-file-base.version>0.0.21</vavi-nio-file-base.version>
     <vavi-nio-file-fuse.groupId>com.github.umjammer</vavi-nio-file-fuse.groupId> <!-- vavi / com.github.umjammer -->
-    <vavi-nio-file-fuse.version>0.0.18</vavi-nio-file-fuse.version>
-    <vavi-nio-file.groupId>com.github.umjammer</vavi-nio-file.groupId> <!-- com.github.umjammer -->
-    <vavi-nio-file.version>0.0.15</vavi-nio-file.version>
+    <vavi-nio-file-fuse.version>0.0.20</vavi-nio-file-fuse.version>
   </properties>
+
+  <profiles>
+    <profile>
+      <id>local</id>
+      <activation>
+        <file>
+          <exists>${basedir}/local.properties</exists>
+        </file>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>properties-maven-plugin</artifactId>
+            <version>1.5.0</version>
+            <executions>
+              <execution>
+                <id>read-properties</id>
+                <phase>initialize</phase>
+                <goals>
+                  <goal>read-project-properties</goal>
+                </goals>
+                <configuration>
+                  <files>
+                    <file>${basedir}/local.properties</file>
+                  </files>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 
   <build>
     <plugins>
@@ -35,14 +69,11 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.6.0</version>
+        <version>3.7.0</version>
         <configuration>
-          <environmentVariables>
-            <TEST_MOUNT_POINT>/Users/nsano/mnt/fuse</TEST_MOUNT_POINT>
-          </environmentVariables>
           <argLine>
             -Djava.util.logging.config.file=${project.build.testOutputDirectory}/logging.properties
-            -Djna.library.path=/usr/local/lib
+            -Djna.library.path=${localLib}
           </argLine>
           <trimStackTrace>false</trimStackTrace>
         </configuration>
@@ -77,34 +108,21 @@
     </dependency>
 
     <dependency>
-      <groupId>com.github.umjammer</groupId>
+      <groupId>${vavi-nio-file-base.groupId}</groupId>
       <artifactId>vavi-nio-file-base</artifactId>
-      <version>0.0.19</version>
-      <exclusions>
-        <exclusion>
-          <groupId>org.eclipse.jetty</groupId>
-          <artifactId>jetty-http</artifactId>
-        </exclusion>
-        <exclusion>
-          <groupId>org.eclipse.jetty</groupId>
-          <artifactId>jetty-client</artifactId>
-        </exclusion>
-      </exclusions>
+      <version>${vavi-nio-file-base.version}</version>
     </dependency>
-<dependency>
-  <groupId>org.eclipse.jetty</groupId>
-  <artifactId>jetty-client</artifactId>
-  <version>12.1.14</version>
-</dependency>
-<dependency>
-  <groupId>org.eclipse.jetty</groupId>
-  <artifactId>jetty-http</artifactId>
-  <version>12.1.14</version>
-</dependency>
     <dependency>
       <groupId>com.github.umjammer.vavi-net-auth</groupId> <!-- com.github.umjammer.vavi-net-auth -->
       <artifactId>vavi-net-auth-common</artifactId>
-      <version>0.1.16</version>
+      <version>0.1.17</version>
+    </dependency>
+
+    <dependency>
+      <groupId>com.github.umjammer</groupId> <!-- org.broadinstitute / com.github.umjammer -->
+      <artifactId>http-nio</artifactId>
+      <version>1.1.2</version>
+      <scope>test</scope>
     </dependency>
 
     <dependency>
@@ -130,15 +148,21 @@
 
     <dependency>
       <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>2.0.20</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
       <artifactId>slf4j-jdk14</artifactId>
       <version>2.0.20</version>
       <scope>test</scope>
     </dependency>
 
     <dependency>
-      <groupId>${vavi-nio-file.groupId}</groupId>
-      <artifactId>vavi-nio-file</artifactId>
-      <version>${vavi-nio-file.version}</version>
+      <groupId>${vavi-nio-file-base.groupId}</groupId>
+      <artifactId>vavi-nio-file-base</artifactId>
+      <version>${vavi-nio-file-base.version}</version>
       <type>test-jar</type>
       <scope>test</scope>
     </dependency>
@@ -160,34 +184,6 @@
       <artifactId>vavi-nio-file-fuse</artifactId>
       <version>${vavi-nio-file-fuse.version}</version>
       <type>test-jar</type>
-      <scope>test</scope>
-      <exclusions>
-        <exclusion>
-          <groupId>org.ow2.asm</groupId>
-          <artifactId>*</artifactId>
-        </exclusion>
-      </exclusions>
-    </dependency>
-<dependency>
-  <groupId>org.ow2.asm</groupId>
-  <artifactId>asm-analysis</artifactId>
-  <version>9.11</version>
-</dependency>
-<dependency>
-  <groupId>org.ow2.asm</groupId>
-  <artifactId>asm</artifactId>
-  <version>9.11</version>
-</dependency>
-<dependency>
-  <groupId>org.ow2.asm</groupId>
-  <artifactId>asm-commons</artifactId>
-  <version>9.11</version>
-</dependency>
-
-    <dependency>
-      <groupId>com.github.magicDGS</groupId>
-      <artifactId>jsr203-http</artifactId>
-      <version>5e20eec26f</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
