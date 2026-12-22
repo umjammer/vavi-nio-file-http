@@ -12,6 +12,7 @@ A Java NIO FileSystem implementation for ftp over http.
 | fs          | list | upload | download | copy | move | rm | mkdir | cache | watch |
 |-------------|:----:|:------:|:--------:|:----:|:----:|:--:|:-----:|:-----:|:-----:|
 | ftpoverhttp |  ✅️  |        |    ?     |      |      |    |       |       |       |
+| https       |  ✅️  |   -    |    ?     |  -   |  -   | -  |   -   |   -   |   -   | [http-nio](https://github.com/umjammer/http-nio) |
 
 ## Install
 
@@ -22,7 +23,7 @@ A Java NIO FileSystem implementation for ftp over http.
 ## References
 
  * https://github.com/christian-schlichtherle/truevfs (cannot recognize as folder?)
- * https://github.com/magicDGS/jsr203-http (not implemented enough)
+ * https://github.com/broadinstitute/http-nio 🎯
  * https://github.com/broadinstitute/alfre (cannot maven)
  * https://github.com/Isona/dirble
 
