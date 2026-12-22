@@ -3,8 +3,8 @@
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>vavi</groupId>
-  <version>0.0.1</version>
   <artifactId>vavi-nio-file-http</artifactId>
+  <version>0.0.2</version>
 
   <name>vavi-nio-file-http</name>
   <url>https://github.com/umjammer/vavi-nio-file-http</url>
